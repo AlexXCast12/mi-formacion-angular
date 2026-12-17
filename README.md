@@ -139,6 +139,25 @@ Cloudflare Workers Builds permite configurar por separado el comando de build y 
 - Wrangler no está fijado en `package.json` ni en `package-lock.json`; el comando `npx` resuelve la herramienta fuera de las dependencias instaladas del proyecto.
 - La integración GitHub de Cloudflare y sus valores de build/deploy están en Cloudflare, no en archivos versionados aquí.
 
+## Áreas de mejora
+
+Como posibles evoluciones del proyecto, se identifican las siguientes oportunidades:
+
+**Calidad y pruebas**
+- Incorporar pruebas End-to-End (E2E) en navegadores reales.
+- Ampliar las pruebas de accesibilidad para mejorar la experiencia de usuarios con distintas necesidades.
+- Automatizar pruebas de regresión visual.
+- Incorporar pruebas de integración contra escenarios controlados de la API.
+
+**Interfaz y experiencia de usuario**
+- Refinar el diseño visual y la navegación para ofrecer una experiencia más intuitiva.
+- Optimizar la distribución y presentación de las tarjetas de cursos (*cards*).
+- Incorporar animaciones sutiles e indicadores visuales que faciliten la identificación de elementos interactivos y sus estados.
+
+**Manejo de errores y observabilidad**
+- Mejorar la presentación de mensajes de error y notificaciones mediante una solución visual como SweetAlert2, evaluando su uso según el tipo de evento.
+- Ampliar la observabilidad y el registro de errores del Cloudflare Worker para facilitar el diagnóstico de fallos.
+
 ## Referencias de despliegue
 
 - [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)
