@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 
 import { CourseCardComponent } from './features/inscriptions/components/course-card/course-card.component';
@@ -31,6 +31,7 @@ export class App {
   protected readonly selectedSector = signal('all');
   protected readonly selectedStatus = signal<StatusFilter>('all');
   protected readonly failedImageInscriptions = signal<ReadonlySet<Inscription>>(new Set());
+  protected readonly backToTopVisible = signal(false);
 
   protected readonly peopleLabel = computed(() => {
     const people = this.report()?.people ?? [];
@@ -67,7 +68,12 @@ export class App {
         const matchesStatus = this.selectedStatus() === 'all' || status === this.selectedStatus();
         return matchesSearch && matchesSector && matchesStatus;
       })
-      .map((inscription) => ({ inscription, status: getEnrollmentStatus(inscription.advance) }));
+      .map((inscription) => ({ inscription, status: getEnrollmentStatus(inscription.advance) }))
+      .sort(
+        (left, right) =>
+          Number(left.inscription.course.sector.id) - Number(right.inscription.course.sector.id) ||
+          Number(left.inscription.courseId) - Number(right.inscription.courseId),
+      );
   });
 
   protected readonly completedCount = computed(
@@ -148,6 +154,17 @@ export class App {
 
   protected onImageError(inscription: Inscription): void {
     this.failedImageInscriptions.update((inscriptions) => new Set(inscriptions).add(inscription));
+  }
+
+  @HostListener('window:scroll')
+  protected updateBackToTopVisibility(): void {
+    this.backToTopVisible.set(window.scrollY > 400);
+  }
+
+  protected scrollToTop(): void {
+    const prefersReducedMotion =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   }
 
   protected openDetails(request: CourseDetailRequest): void {

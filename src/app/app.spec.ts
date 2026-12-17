@@ -1,8 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Observable, Subject, of, throwError } from 'rxjs';
+import { vi } from 'vitest';
 
-import { TestReport } from './features/inscriptions/models/test-report.model';
+import { Inscription, TestReport } from './features/inscriptions/models/test-report.model';
 import { TestReportApiService } from './features/inscriptions/services/test-report-api.service';
 import { App } from './app';
 
@@ -39,6 +40,9 @@ describe('App', () => {
   let responses: Observable<TestReport>[];
   let originalShowModal: PropertyDescriptor | undefined;
   let originalClose: PropertyDescriptor | undefined;
+  let originalScrollY: PropertyDescriptor | undefined;
+  let originalScrollTo: PropertyDescriptor | undefined;
+  let originalMatchMedia: PropertyDescriptor | undefined;
 
   function renderApp(): void {
     fixture = TestBed.createComponent(App);
@@ -50,6 +54,9 @@ describe('App', () => {
     responses = [];
     originalShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
     originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
+    originalScrollY = Object.getOwnPropertyDescriptor(window, 'scrollY');
+    originalScrollTo = Object.getOwnPropertyDescriptor(window, 'scrollTo');
+    originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
     Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
       configurable: true,
       value: function (this: HTMLDialogElement): void {
@@ -88,6 +95,9 @@ describe('App', () => {
     } else {
       Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
     }
+    restoreWindowProperty('scrollY', originalScrollY);
+    restoreWindowProperty('scrollTo', originalScrollTo);
+    restoreWindowProperty('matchMedia', originalMatchMedia);
   });
 
   it('renders the learner and summary from the report', () => {
@@ -96,6 +106,81 @@ describe('App', () => {
     expect(root.textContent).toContain('Ada Lovelace');
     expect(root.textContent).toContain('Cursos completados');
     expect(root.querySelectorAll('.course-card')).toHaveLength(2);
+  });
+
+  it('orders inscriptions numerically by sector ID and then course ID without mutating the report', () => {
+    const first = reportFixture.inscriptions[0];
+    const makeInscription = (
+      courseId: number | string,
+      sectorId: number | string,
+      name: string,
+    ): Inscription =>
+      ({
+        ...first,
+        courseId,
+        course: {
+          ...first.course,
+          name,
+          sector: { ...first.course.sector, id: sectorId },
+        },
+      }) as unknown as Inscription;
+    const inscriptions = [
+      makeInscription(20, 10, 'Sector 10, curso 20'),
+      makeInscription(10, 2, 'Sector 2, curso 10'),
+      makeInscription('2', '2', 'Sector 2, curso 2'),
+      makeInscription(3, 2, 'Sector 2, curso 3'),
+    ];
+    currentReport = { ...reportFixture, inscriptions };
+    fixture.destroy();
+    renderApp();
+
+    const titles = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.course-card h3')]
+      .map((title) => title.textContent?.trim());
+
+    expect(titles).toEqual([
+      'Sector 2, curso 2',
+      'Sector 2, curso 3',
+      'Sector 2, curso 10',
+      'Sector 10, curso 20',
+    ]);
+    expect(currentReport.inscriptions).toBe(inscriptions);
+    expect(currentReport.inscriptions[0]).toBe(inscriptions[0]);
+  });
+
+  it('shows the floating return button only after 400px, scrolls to the top and stays out of the modal', () => {
+    let prefersReducedMotion = false;
+    const scrollTo = vi.fn();
+    Object.defineProperty(window, 'scrollTo', { configurable: true, value: scrollTo });
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: (media: string) => ({ matches: prefersReducedMotion, media }),
+    });
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.back-to-top')).toBeNull();
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 400 });
+    window.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(root.querySelector('.back-to-top')).toBeNull();
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 401 });
+    window.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    const button = root.querySelector('.back-to-top') as HTMLButtonElement;
+    expect(button.getAttribute('aria-label')).toBe('Volver al inicio');
+
+    button.click();
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'smooth' });
+
+    prefersReducedMotion = true;
+    button.click();
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
+
+    (root.querySelector('.course-detail-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(root.querySelector('dialog')?.open).toBe(true);
+    expect(root.querySelector('.back-to-top')).toBeNull();
   });
 
   it('filters course cards by name', () => {
@@ -146,12 +231,19 @@ describe('App', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     const cards = [...root.querySelectorAll('.course-card')] as HTMLElement[];
-    const imageAreas = cards.map((card) => card.querySelector('.course-visual') as HTMLElement);
-    const imageColors = imageAreas.map(({ style }) => style.backgroundColor);
+    const sameSectorCards = cards.filter(
+      (card) => card.querySelector('h3')?.textContent?.trim() === 'Curso terminado',
+    );
+    const otherSectorCard = cards.find(
+      (card) => card.querySelector('h3')?.textContent?.trim() === 'Curso en marcha',
+    ) as HTMLElement;
 
-    expect(imageColors[0]).toBe(imageColors[2]);
-    expect(imageColors[0]).not.toBe(imageColors[1]);
-    expect((cards[0].querySelector('.course-body') as HTMLElement).classList).toContain('course-body');
+    expect(sameSectorCards).toHaveLength(2);
+    expect((sameSectorCards[0].querySelector('.course-visual') as HTMLElement).style.backgroundColor)
+      .toBe((sameSectorCards[1].querySelector('.course-visual') as HTMLElement).style.backgroundColor);
+    expect((sameSectorCards[0].querySelector('.course-visual') as HTMLElement).style.backgroundColor)
+      .not.toBe((otherSectorCard.querySelector('.course-visual') as HTMLElement).style.backgroundColor);
+    expect((sameSectorCards[0].querySelector('.course-body') as HTMLElement).classList).toContain('course-body');
   });
 
   it('combines search, sector and status filters while keeping metrics unfiltered', () => {
@@ -337,3 +429,11 @@ describe('App', () => {
     expect(document.activeElement).toBe(trigger);
   });
 });
+
+function restoreWindowProperty(property: keyof Window, descriptor: PropertyDescriptor | undefined): void {
+  if (descriptor) {
+    Object.defineProperty(window, property, descriptor);
+  } else {
+    Reflect.deleteProperty(window, property);
+  }
+}

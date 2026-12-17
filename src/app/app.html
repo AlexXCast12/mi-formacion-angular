@@ -178,4 +178,11 @@
       }
     }
   </main>
+  @if (backToTopVisible() && !selectedInscription()) {
+    <button class="back-to-top" type="button" aria-label="Volver al inicio" (click)="scrollToTop()">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="m6 14 6-6 6 6M6 20l6-6 6 6" />
+      </svg>
+    </button>
+  }
 </div>
