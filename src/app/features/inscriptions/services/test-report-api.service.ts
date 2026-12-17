@@ -1,12 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject, isDevMode } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { API_CONFIG } from '../../../core/config/api.config';
 import { Inscription, TestReport } from '../models/test-report.model';
 
-const API_BASE_URL = isDevMode() ? API_CONFIG.developmentBaseUrl : API_CONFIG.baseUrl;
-const TEST_REPORT_URL = `${API_BASE_URL}${API_CONFIG.endpoints.testReport}`;
+const TEST_REPORT_URL = `${API_CONFIG.baseUrl}${API_CONFIG.endpoints.testReport}`;
 
 @Injectable({ providedIn: 'root' })
 export class TestReportApiService {

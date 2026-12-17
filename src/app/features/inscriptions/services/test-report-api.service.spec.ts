@@ -39,7 +39,7 @@ describe('TestReportApiService', () => {
     let received: unknown;
 
     service.getReport().subscribe((response) => (received = response));
-    const request = http.expectOne(`${API_CONFIG.developmentBaseUrl}${API_CONFIG.endpoints.testReport}`);
+    const request = http.expectOne(`${API_CONFIG.baseUrl}${API_CONFIG.endpoints.testReport}`);
     expect(request.request.method).toBe('GET');
     request.flush(report);
 
@@ -49,7 +49,7 @@ describe('TestReportApiService', () => {
   it('rejects a response with an invalid report shape', () => {
     let error: unknown;
     service.getReport().subscribe({ error: (caught: unknown) => (error = caught) });
-    http.expectOne(`${API_CONFIG.developmentBaseUrl}${API_CONFIG.endpoints.testReport}`).flush({ people: [] });
+    http.expectOne(`${API_CONFIG.baseUrl}${API_CONFIG.endpoints.testReport}`).flush({ people: [] });
 
     expect(error).toBeInstanceOf(Error);
     expect((error as Error).message).toContain('estructura esperada');
@@ -85,7 +85,7 @@ describe('TestReportApiService', () => {
     let received: unknown;
 
     service.getReport().subscribe((response) => (received = response));
-    http.expectOne(`${API_CONFIG.developmentBaseUrl}${API_CONFIG.endpoints.testReport}`).flush(report);
+    http.expectOne(`${API_CONFIG.baseUrl}${API_CONFIG.endpoints.testReport}`).flush(report);
 
     expect(received).toEqual(report);
   });
@@ -93,7 +93,7 @@ describe('TestReportApiService', () => {
   it('propagates HTTP errors without replacing them with mock data', () => {
     let error: unknown;
     service.getReport().subscribe({ error: (caught: unknown) => (error = caught) });
-    http.expectOne(`${API_CONFIG.developmentBaseUrl}${API_CONFIG.endpoints.testReport}`).flush(
+    http.expectOne(`${API_CONFIG.baseUrl}${API_CONFIG.endpoints.testReport}`).flush(
       { message: 'Unavailable' },
       { status: 503, statusText: 'Service Unavailable' },
     );
@@ -105,7 +105,7 @@ describe('TestReportApiService', () => {
   it('propagates network errors with status zero', () => {
     let error: unknown;
     service.getReport().subscribe({ error: (caught: unknown) => (error = caught) });
-    http.expectOne(`${API_CONFIG.developmentBaseUrl}${API_CONFIG.endpoints.testReport}`).error(new ProgressEvent('error'));
+    http.expectOne(`${API_CONFIG.baseUrl}${API_CONFIG.endpoints.testReport}`).error(new ProgressEvent('error'));
 
     expect(error).toBeInstanceOf(HttpErrorResponse);
     expect((error as { status: number }).status).toBe(0);
@@ -116,7 +116,7 @@ describe('TestReportApiService', () => {
     let received: unknown;
 
     service.getReport().subscribe((response) => (received = response));
-    http.expectOne(`${API_CONFIG.developmentBaseUrl}${API_CONFIG.endpoints.testReport}`).flush(report);
+    http.expectOne(`${API_CONFIG.baseUrl}${API_CONFIG.endpoints.testReport}`).flush(report);
 
     expect(received).toEqual(report);
   });
