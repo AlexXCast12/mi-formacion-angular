@@ -21,6 +21,17 @@ La interfaz es de consulta: no registra ni modifica información. No contiene CR
 
 El nombre de la aplicación y el enlace de navegación son “Mi formación”; el encabezado principal visible dice “Mis cursos”.
 
+## Preview
+
+<img width="958" height="434" alt="image" src="https://github.com/user-attachments/assets/ab010d44-2fd3-41a7-a8db-4ccc13d12c3c" />
+<img width="959" height="440" alt="image" src="https://github.com/user-attachments/assets/d519cb8f-95b4-4bd4-8ff4-e94ab3fce12b" />
+<img width="959" height="344" alt="image" src="https://github.com/user-attachments/assets/8e182929-3d2a-43be-9c8b-36c6c6ec5124" />
+<img width="958" height="446" alt="image" src="https://github.com/user-attachments/assets/58bc9276-6cdb-4f45-8492-d7f65abc6e08" />
+<img width="925" height="361" alt="image" src="https://github.com/user-attachments/assets/8c1c1462-ded7-4b9a-b92c-6433c72b3417" />
+
+
+
+
 ## Tecnologías
 
 Versiones comprobadas en el proyecto:
