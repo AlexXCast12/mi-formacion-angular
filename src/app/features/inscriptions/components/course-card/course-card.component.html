@@ -1,0 +1,68 @@
+<article
+  class="course-card"
+  [style.--sector-color]="sectorColor()"
+  [style.--sector-tint]="sectorTint()"
+>
+  <div class="course-visual" [style.background-color]="sectorColor()">
+    @if (course().imageUrl && !imageFailed()) {
+      <img
+        [src]="course().imageUrl"
+        [alt]="'Imagen del curso ' + course().name"
+        loading="lazy"
+        (error)="onImageError()"
+      />
+    } @else {
+      <div class="image-fallback" aria-hidden="true">
+        <span class="fallback-mark">C</span><span>Capacítate</span>
+      </div>
+    }
+    <span
+      class="course-status"
+      [class.status-started]="status() === 'in-progress'"
+      [class.status-done]="status() === 'completed'"
+      [class.status-invalid]="status() === 'invalid'"
+    >
+      <span class="status-dot"></span>{{ statusText() }}
+    </span>
+  </div>
+
+  <div class="course-body">
+    <div class="course-sector">
+      <span class="sector-dot"></span>
+      <span class="sector-name">{{ course().sector.name }}</span>
+    </div>
+    <h3>{{ course().name }}</h3>
+
+    <div class="progress-heading"><span>Avance</span><strong>{{ progressText() }}</strong></div>
+    <div
+      class="progress-track"
+      role="progressbar"
+      [attr.aria-label]="'Avance de ' + course().name"
+      [attr.aria-valuenow]="status() === 'invalid' ? null : inscription().advance"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <span
+        class="progress-fill"
+        [class.progress-complete]="status() === 'completed'"
+        [style.width.%]="progressWidth()"
+      ></span>
+    </div>
+
+    <div class="course-dates">
+      <div>
+        <span class="date-icon" aria-hidden="true">↗</span>
+        <span><small>Inscrito</small><strong>{{ formatEnrollmentDate(inscription().inscripcionDate) }}</strong></span>
+      </div>
+    </div>
+
+    <button
+      class="course-detail-button"
+      type="button"
+      [attr.aria-label]="'Ver detalle de ' + course().name"
+      (click)="requestDetails($event)"
+    >
+      Ver detalle <span aria-hidden="true">→</span>
+    </button>
+  </div>
+</article>

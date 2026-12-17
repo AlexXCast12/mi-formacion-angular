@@ -1,0 +1,7 @@
+{
+  "/old/api/**": {
+    "target": "https://besvc.capacitateparaelempleo.org",
+    "secure": true,
+    "changeOrigin": true
+  }
+}

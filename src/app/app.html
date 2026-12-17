@@ -1,0 +1,181 @@
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Capacítate para el empleo, ir al inicio">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      <span class="brand-copy">
+        <strong>capacítate</strong>
+        <span>para el empleo</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a class="nav-link active" href="#cursos" aria-current="page">Mi formación</a>
+    </nav>
+
+    <div class="topbar-meta">
+      <span class="secure-dot" aria-hidden="true"></span>
+      <span>Seguimiento académico</span>
+    </div>
+  </header>
+
+  <main id="inicio" class="page-content">
+    @if (loading()) {
+      <section class="welcome-panel skeleton-panel" aria-label="Cargando información">
+        <div class="skeleton skeleton-eyebrow"></div>
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton skeleton-copy"></div>
+      </section>
+      <section class="metrics-grid" aria-hidden="true">
+        @for (item of [1, 2, 3, 4]; track item) {
+          <div class="metric-card skeleton-card"><div class="skeleton skeleton-icon"></div><div class="skeleton skeleton-number"></div><div class="skeleton skeleton-copy"></div></div>
+        }
+      </section>
+      <section class="loading-courses" aria-label="Cargando cursos">
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton-course-grid">
+          @for (item of [1, 2, 3]; track item) {
+            <div class="course-skeleton"><div class="skeleton skeleton-image"></div><div class="skeleton skeleton-copy"></div><div class="skeleton skeleton-copy short"></div></div>
+          }
+        </div>
+      </section>
+    } @else if (errorMessage()) {
+      <section class="feedback-card error-card" role="alert">
+        <div class="feedback-icon error-icon" aria-hidden="true">!</div>
+        <p class="eyebrow">No pudimos cargar tus datos</p>
+        <h1>Inténtalo de nuevo</h1>
+        <p class="feedback-copy">{{ errorMessage() }}</p>
+        <button class="button button-primary" type="button" (click)="loadReport()">
+          <span aria-hidden="true">↻</span> Reintentar consulta
+        </button>
+      </section>
+    } @else if (report(); as data) {
+      <section class="welcome-panel">
+        <div class="welcome-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> TU CAMINO DE APRENDIZAJE</p>
+          <h1>Mis cursos<span class="title-period">.</span></h1>
+          <p class="welcome-description">Consulta tus cursos, revisa tu avance y sigue construyendo nuevas habilidades a tu ritmo.</p>
+          @if (peopleLabel(); as learnerName) {
+            <div class="learner-chip">
+              <span class="avatar" aria-hidden="true">{{ learnerName.slice(0, 1) }}</span>
+              <span><span class="learner-label">Perfil de aprendizaje</span><strong>{{ learnerName }}</strong></span>
+            </div>
+          } @else {
+            <div class="learner-chip">
+              <span class="avatar" aria-hidden="true">C</span>
+              <span><span class="learner-label">Seguimiento académico</span><strong>Historial de cursos</strong></span>
+            </div>
+          }
+        </div>
+        <div class="welcome-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-leaf leaf-one"></div>
+          <div class="art-leaf leaf-two"></div>
+          <div class="art-book"><span></span><span></span><span></span><i></i></div>
+          <div class="art-spark spark-one">✦</div>
+          <div class="art-spark spark-two">✦</div>
+        </div>
+      </section>
+
+      <section class="metrics-grid" aria-label="Resumen de formación">
+        <article class="metric-card metric-total">
+          <div class="metric-top"><span class="metric-icon" aria-hidden="true">▤</span><span class="metric-caption">EN TU HISTORIAL</span></div>
+          <strong class="metric-number">{{ data.inscriptions.length }}</strong>
+          <span class="metric-label">Inscripciones</span>
+        </article>
+        <article class="metric-card metric-completed">
+          <div class="metric-top"><span class="metric-icon" aria-hidden="true">✓</span><span class="metric-caption">META ALCANZADA</span></div>
+          <strong class="metric-number">{{ completedCount() }}</strong>
+          <span class="metric-label">Cursos completados</span>
+        </article>
+        <article class="metric-card metric-progress">
+          <div class="metric-top"><span class="metric-icon" aria-hidden="true">◔</span><span class="metric-caption">AVANCE GENERAL</span></div>
+          <strong class="metric-number">{{ averageProgress() ?? '—' }}<small>%</small></strong>
+          <span class="metric-label">Promedio de avance</span>
+        </article>
+        <article class="metric-card metric-active">
+          <div class="metric-top"><span class="metric-icon" aria-hidden="true">↗</span><span class="metric-caption">EN MARCHA</span></div>
+          <strong class="metric-number">{{ inProgressCount() }}</strong>
+          <span class="metric-label">Cursos en progreso</span>
+        </article>
+      </section>
+
+      @if (invalidAdvanceCount() > 0) {
+        <p class="data-note" role="status">{{ invalidAdvanceCount() }} registro(s) tienen un porcentaje de avance fuera del rango esperado y se muestran sin calcular su progreso.</p>
+      }
+
+      <section id="cursos" class="courses-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">APRENDE A TU RITMO</p>
+            <h2>Tus cursos</h2>
+            <p class="section-subtitle">Explora el avance de cada una de tus inscripciones.</p>
+          </div>
+          <span class="result-count">{{ cards().length }} <span>{{ cards().length === 1 ? 'curso' : 'cursos' }}</span></span>
+        </div>
+
+        <div class="filter-panel" role="search" aria-label="Filtrar cursos">
+          <label class="search-field">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <span class="visually-hidden">Buscar por nombre de curso</span>
+            <input type="search" placeholder="Buscar un curso..." [value]="searchTerm()" (input)="onSearchInput($event)" />
+          </label>
+          <label class="select-field" [class.filter-active]="selectedSector() !== 'all'">
+            <span class="visually-hidden">Filtrar por sector</span>
+            <select [value]="selectedSector()" (change)="onSectorChange($event)">
+              <option value="all">Todos los sectores</option>
+              @for (sector of sectors(); track sector.id) {
+                <option [value]="sector.id">{{ sector.name }}</option>
+              }
+            </select>
+            <span class="select-chevron" aria-hidden="true"></span>
+          </label>
+          <label class="select-field status-select" [class.filter-active]="selectedStatus() !== 'all'">
+            <span class="visually-hidden">Filtrar por estado</span>
+            <select [value]="selectedStatus()" (change)="onStatusChange($event)">
+              <option value="all">Todos los estados</option>
+              <option value="not-started">Sin iniciar</option>
+              <option value="in-progress">En progreso</option>
+              <option value="completed">Completado</option>
+            </select>
+            <span class="select-chevron" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        @if (data.inscriptions.length === 0) {
+          <div class="empty-state">
+            <div class="empty-illustration" aria-hidden="true"><span>⌕</span></div>
+            <h3>No hay inscripciones para mostrar</h3>
+            <p>El reporte recibido no contiene inscripciones.</p>
+          </div>
+        } @else if (cards().length === 0) {
+          <div class="empty-state">
+            <div class="empty-illustration" aria-hidden="true"><span>⌕</span></div>
+            <h3>No encontramos cursos</h3>
+            <p>Prueba con otro nombre o cambia los filtros para ver más resultados.</p>
+            <button class="button button-secondary" type="button" (click)="updateSearch(''); updateSector('all'); updateStatus('all')">Limpiar filtros</button>
+          </div>
+        } @else {
+          <div class="course-grid">
+            @for (card of cards(); track card.inscription) {
+              <app-course-card
+                [inscription]="card.inscription"
+                [status]="card.status"
+                [imageFailed]="!hasImage(card.inscription)"
+                (imageError)="onImageError($event)"
+                (detailRequested)="openDetails($event)"
+              />
+            }
+          </div>
+        }
+      </section>
+
+      <footer class="page-footer">
+        <span>Capacítate para el empleo</span><span class="footer-divider">•</span><span>Tu aprendizaje sigue creciendo</span>
+      </footer>
+      @if (selectedInscription(); as selected) {
+        <app-course-detail-modal [inscription]="selected" (closed)="closeDetails()" />
+      }
+    }
+  </main>
+</div>
