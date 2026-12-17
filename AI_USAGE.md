@@ -1,38 +1,54 @@
-# Uso de inteligencia artificial
+# Uso de herramientas de inteligencia artificial
 
-## Herramienta y contexto
+## Herramientas utilizadas
 
-Se utilizó OpenAI Codex en el entorno de desarrollo compartido. El contexto proporcionado incluyó el proyecto Angular existente, el endpoint de inscripciones, el JSON de ejemplo y las restricciones de conservar el contrato y las funcionalidades actuales.
+Durante el desarrollo se utilizaron **ChatGPT** y **OpenAI Codex**, con funciones distintas:
 
-La empresa confirmó que la prueba debe basarse únicamente en el endpoint y que se deben ignorar las especificaciones de validación de productos, precios y categorías. No se implementaron esas funciones.
+- **ChatGPT:** apoyo en planificación técnica, análisis de arquitectura, evaluación de decisiones, redacción de instrucciones de implementación, revisión de resultados y resolución de dudas técnicas.
+- **OpenAI Codex:** asistente de programación para inspeccionar el proyecto, proponer y modificar código, analizar errores, actualizar pruebas y mantener la documentación.
 
-## Actividades asistidas por IA
+## Contexto y alcance
 
-- Inspección del proyecto, sus versiones, configuración, componentes, servicio, modelos, pruebas y documentación.
-- Extracción de `CourseCardComponent` y creación de `CourseDetailModalComponent` standalone, sin solicitudes HTTP desde estos componentes.
-- Sincronización del diálogo nativo con la inscripción seleccionada, cierre con Escape y botón, y restauración del foco.
-- Seguimiento de tarjetas por referencia de inscripción para distinguir `courseId` repetidos y manejo de imágenes fallidas sin mutar la respuesta.
-- Centralización de la finalización de `loading`, distinción entre reporte vacío y filtros sin coincidencias, limpieza de reglas CSS duplicadas y ampliación de pruebas.
-- En la corrección más reciente, actualización de la aserción del encabezado para comprobar “Mis cursos” —texto actual del `<h1>`— y actualización de README y AI_USAGE para reflejar el modal y la verificación real.
+El desarrollador proporcionó el proyecto Angular existente, la estructura y una muestra JSON del reporte `TestReport`, el endpoint y las restricciones de la prueba. La empresa confirmó que la implementación debía basarse en los datos del endpoint e ignorar las especificaciones de productos, precios y categorías. No se agregaron funcionalidades o datos ficticios para cubrir esos requisitos.
 
-## Decisiones revisadas con el desarrollador
+## Actividades asistidas
 
-El desarrollador aprobó la arquitectura, el uso de `<dialog>` nativo, el botón “Ver detalle”, etiquetas neutrales para campos de significado no confirmado y la estrategia de usar la referencia del objeto inscripción en lugar de inventar un ID.
+La asistencia de IA se utilizó durante el desarrollo para:
 
-El modal no presenta email ni URL cruda de imagen. Tampoco muestra `courseId` ni `sector.id`; presenta el nombre del sector. Los campos se muestran con estas etiquetas: `certificationDate` como “Fecha registrada”, `scoreCourse` como “Puntuación registrada”, `folioCertificate` como “Folio de referencia”, `anyTest` como “Indicador de evaluación” con valor “Sí” o “No”, y `reactionId` como “Identificador de reacción” cuando existe. No se infiere una escala de puntuación ni que esos campos confirmen una certificación o evaluación.
+- Inspeccionar la estructura, versiones, componentes, servicio, modelos, pruebas y configuraciones.
+- Analizar y separar responsabilidades en componentes Angular standalone, manteniendo el servicio HTTP centralizado.
+- Implementar y revisar validación estructural del reporte, estados de carga y error, reintento, filtros, búsqueda e indicadores.
+- Trabajar en el modal nativo, el tratamiento de imágenes y la presentación de campos con semántica no confirmada.
+- Configurar el Worker de Cloudflare para la ruta fija del reporte y los Static Assets, además del proxy local.
+- Implementar orden por `course.sector.id` y `courseId`, y el botón flotante para volver al inicio.
+- Crear o actualizar pruebas y documentación, y analizar resultados de compilación y de pruebas.
 
-El nombre del proyecto y la navegación identifican la sección como “Mi formación”; el encabezado principal se mantiene como “Mis cursos”.
+La asistencia incluyó generación y modificación de código, pero no permite afirmar que todo el código haya sido escrito por IA ni que cada línea haya sido revisada manualmente.
 
-## Cambios y revisión
+## Decisiones y responsabilidad del desarrollador
 
-Los cambios de código de esta entrega fueron asistidos por Codex. En la corrección más reciente solo se modificó la expectativa de texto de una prueba y se actualizaron README y AI_USAGE. No se modificaron componentes funcionales, estilos, servicios, modelos, endpoint ni proxy. No se afirma que el desarrollador haya realizado ediciones manuales o una revisión línea por línea.
+El desarrollador definió el alcance funcional, decidió qué datos mostrar y aprobó decisiones técnicas relevantes: conservar el contrato API, ignorar los requisitos ajenos al endpoint, no atribuir inscripciones a personas sin relación explícita, usar etiquetas neutrales para campos ambiguos, identificar inscripciones duplicadas por referencia y mantener la llamada de producción detrás del Worker de destino fijo.
 
-## Pruebas y problemas detectados
+El desarrollador tomó las decisiones técnicas, revisó los resultados de la asistencia y es responsable de validar el funcionamiento, mantener el proyecto y decidir qué entrega. El desarrollador informó haber revisado visualmente las secciones principales y la aplicación desplegada. No se afirma una revisión humana línea por línea.
 
-Vitest con jsdom no implementa los métodos nativos `HTMLDialogElement.showModal()` y `close()`. Las pruebas del diálogo simulan esos métodos para validar el contrato Angular, eventos, cierre y restauración de foco. Esto no sustituye una comprobación manual del comportamiento nativo en un navegador.
+## Validaciones
 
-En la última ejecución de `npm test -- --watch=false`, pasaron 32 pruebas en 4 archivos y no hubo fallas. `npm run build` también terminó correctamente. La corrección de prueba comprobó el texto real “Mis cursos” sin reducir las demás aserciones funcionales.
+En la última ejecución registrada de `npm test -- --watch=false`, pasaron **40 pruebas en cinco archivos**. `npm run build` también terminó correctamente. La suite cubre el servicio, el Worker, los componentes y la lógica del dashboard. Las pruebas de `<dialog>` usan jsdom y simulan métodos nativos; no equivalen a probar el comportamiento nativo en todos los navegadores.
 
-## Limitaciones
+El desarrollador comprobó manualmente la aplicación en el modo adaptable del navegador con estos anchos:
 
-La IA puede cometer errores o atribuir semánticas que el servicio no documenta. `scoreCourse`, `folioCertificate`, `anyTest`, `reactionId` y `certificationDate` continúan sin interpretación de negocio. La respuesta no relaciona personas e inscripciones. El proxy de desarrollo no soluciona CORS en producción; el servidor del API o la infraestructura publicada debe configurarse para ello. No se realizó una comprobación visual manual del diálogo en navegador como parte de la corrección puntual.
+| Viewport | Resultado de ancho del documento |
+| ---: | --- |
+| 320 px | `document.documentElement.scrollWidth` coincidió con `document.documentElement.clientWidth`; sin desbordamiento horizontal. |
+| 360 px | `document.documentElement.scrollWidth` coincidió con `document.documentElement.clientWidth`; sin desbordamiento horizontal. |
+| 375 px | `document.documentElement.scrollWidth` coincidió con `document.documentElement.clientWidth`; sin desbordamiento horizontal. |
+| 390 px | `document.documentElement.scrollWidth` coincidió con `document.documentElement.clientWidth`; sin desbordamiento horizontal. |
+| 430 px | `document.documentElement.scrollWidth` coincidió con `document.documentElement.clientWidth`; sin desbordamiento horizontal. |
+
+Esta comprobación fue manual y no representa una prueba automatizada de regresión visual. Las pruebas con jsdom tampoco verifican por sí solas el aspecto renderizado ni los métodos nativos del navegador.
+
+## Limitaciones y verificaciones no realizadas
+
+La IA puede producir errores o inferir significados que el servicio no documenta. Por ello, `scoreCourse`, `folioCertificate`, `anyTest`, `reactionId` y `certificationDate` se manejan con etiquetas neutrales; tampoco se atribuyen inscripciones a una persona si el API no establece esa relación.
+
+No se registró una revisión automatizada de regresión visual. Las pruebas de `<dialog>` simulan sus métodos mediante jsdom, por lo que no sustituyen pruebas del diálogo nativo en todos los navegadores. Las mediciones responsive descritas arriba fueron realizadas manualmente por el desarrollador.
